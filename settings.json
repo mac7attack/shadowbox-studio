@@ -1,0 +1,19 @@
+{
+  "calibrated": false,
+  "default_layers": 5,
+  "paper_thickness_in": 0.01,
+  "spacer_thickness_in": 0.0625,
+  "min_stroke_in": 0.06,
+  "min_gap_in": 0.06,
+  "layer_number": {
+    "corner": "bottom-right",
+    "height_in": 0.35,
+    "clearance_in": 0.15,
+    "inset_in": 0.25
+  },
+  "photo_window": {
+    "overlap_in": 0.25,
+    "min_border_in": 0.5,
+    "step_in": 0.125
+  }
+}

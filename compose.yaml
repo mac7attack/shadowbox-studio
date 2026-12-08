@@ -1,0 +1,19 @@
+name: shadowbox-studio
+
+services:
+  shadowbox-studio:
+    build: .
+    container_name: shadowbox-studio
+    restart: unless-stopped
+    ports:
+      - "${PORT:-8085}:8000"
+    env_file:
+      - .env
+    environment:
+      - DATA_DIR=/app/data
+      - FONTS_DIR=/app/fonts
+    volumes:
+      - shadowbox-studio-data:/app/data
+
+volumes:
+  shadowbox-studio-data:

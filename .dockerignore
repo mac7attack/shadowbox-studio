@@ -1,0 +1,14 @@
+.git
+.gitignore
+.env
+.venv
+__pycache__
+*.pyc
+data
+designs
+app
+claude-skills
+node_modules
+README.md
+AGENTS.md
+CLAUDE.md

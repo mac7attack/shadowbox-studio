@@ -1,0 +1,6 @@
+{
+  "sizes": {
+    "8x8x1":  {"width_in": 8, "height_in": 8,  "depth_in": 1, "measured": {"width_in": null, "height_in": null, "usable_depth_in": null, "lip_in": null}},
+    "8x10x1": {"width_in": 8, "height_in": 10, "depth_in": 1, "measured": {"width_in": null, "height_in": null, "usable_depth_in": null, "lip_in": null}}
+  }
+}

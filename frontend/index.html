@@ -1,0 +1,542 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Shadowbox Studio — AI Cricut Shadowbox Designer</title>
+  <link rel="stylesheet" href="/assets/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true">S</div>
+      <div>
+        <h1>Shadowbox Studio</h1>
+        <div class="brand-sub">Gemini Nano Banana + Cricut SVG Layer Engine</div>
+      </div>
+    </div>
+    <div class="topbar-actions">
+      <div id="geminiPill" class="status-pill" title="Gemini API connection status">
+        <span class="dot"></span>
+        <span id="geminiPillText">Checking API…</span>
+      </div>
+      <button type="button" id="themeBtn" class="btn btn-sm">Theme</button>
+      <button type="button" id="logoutBtn" class="btn btn-sm" hidden>Sign out</button>
+    </div>
+  </header>
+
+  <main class="workspace">
+    <!-- LEFT SIDEBAR: Controls -->
+    <div class="sidebar">
+
+      <!-- 1. AI Artwork Studio -->
+      <section class="card">
+        <div class="card-head">
+          <h2>AI Artwork Studio</h2>
+          <span class="card-badge">Gemini + Nano Banana</span>
+        </div>
+
+        <div class="field">
+          <div class="field-label-row">
+            <label>Creation Mode</label>
+            <button type="button" class="help-btn" data-help="creationMode" aria-label="Help for Creation Mode">?</button>
+          </div>
+          <div class="seg-tabs" role="tablist">
+            <button type="button" class="seg-tab active" data-mode="ai-image">Nano Banana</button>
+            <button type="button" class="seg-tab" data-mode="procedural">Vector AI</button>
+            <button type="button" class="seg-tab" data-mode="preset">Presets</button>
+          </div>
+        </div>
+
+        <!-- Mode: Nano Banana Image Generation -->
+        <div id="panelAiImage">
+          <div class="field">
+            <div class="field-label-row">
+              <label for="imageModel">Image Model</label>
+              <button type="button" class="help-btn" data-help="imageModel" aria-label="Help for Image Model">?</button>
+            </div>
+            <select id="imageModel"></select>
+          </div>
+
+          <div class="field">
+            <div class="field-label-row">
+              <label for="desc">Scene Description</label>
+              <button type="button" class="help-btn" data-help="desc" aria-label="Help for Scene Description">?</button>
+            </div>
+            <textarea id="desc" rows="3" placeholder="Cozy alpine cabin nestled in layered pine forest under a crescent moon and starry sky"></textarea>
+          </div>
+
+          <div class="grid-2">
+            <div class="field">
+              <div class="field-label-row">
+                <label for="stylePreset">Art Style</label>
+                <button type="button" class="help-btn" data-help="stylePreset" aria-label="Help for Art Style">?</button>
+              </div>
+              <select id="stylePreset">
+                <option value="papercut">Layered Papercut</option>
+                <option value="storybook">Whimsical Storybook</option>
+                <option value="minimal">Modern Minimalist</option>
+                <option value="botanical">Botanical & Floral</option>
+              </select>
+            </div>
+            <div class="field">
+              <div class="field-label-row">
+                <label for="paletteHint">Color Mood</label>
+                <button type="button" class="help-btn" data-help="paletteHint" aria-label="Help for Color Mood">?</button>
+              </div>
+              <input id="paletteHint" type="text" placeholder="e.g. winter blues, sunset" />
+            </div>
+          </div>
+
+          <div class="field">
+            <div class="field-label-row">
+              <label for="sourcePhoto">Photo-to-Shadowbox (optional)</label>
+              <button type="button" class="help-btn" data-help="sourcePhoto" aria-label="Help for Photo-to-Shadowbox">?</button>
+            </div>
+            <input id="sourcePhoto" type="file" accept="image/*" />
+          </div>
+
+          <div id="traceControls">
+            <div class="grid-2">
+              <div class="field">
+                <div class="field-label-row">
+                  <label for="smoothing">Edge Smoothness (<span id="smoothVal">1</span>)</label>
+                  <button type="button" class="help-btn" data-help="smoothing" aria-label="Help for Edge Smoothness">?</button>
+                </div>
+                <input id="smoothing" type="range" min="0" max="3" step="1" value="1" />
+              </div>
+              <div class="field">
+                <div class="field-label-row">
+                  <label for="invertTones">Tone Order</label>
+                  <button type="button" class="help-btn" data-help="invertTones" aria-label="Help for Tone Order">?</button>
+                </div>
+                <select id="invertTones">
+                  <option value="false">Light → Dark</option>
+                  <option value="true">Dark → Light</option>
+                </select>
+              </div>
+            </div>
+            <div class="check-row">
+              <div class="check-row-left">
+                <input type="checkbox" id="cumulative" checked />
+                <label for="cumulative">Cumulative layer backing</label>
+              </div>
+              <button type="button" class="help-btn" data-help="cumulative" aria-label="Help for Cumulative layer backing">?</button>
+            </div>
+          </div>
+
+          <div class="btn-row">
+            <button type="button" id="genImageBtn" class="btn btn-gemini">Generate with Nano Banana</button>
+            <button type="button" id="directTraceBtn" class="btn" hidden>Direct Trace Photo</button>
+            <button type="button" id="retraceBtn" class="btn btn-sm" hidden>Re-trace</button>
+          </div>
+
+          <div id="sourceThumbWrap" class="source-thumb-wrap" hidden>
+            <img id="sourceThumb" alt="AI source illustration" />
+            <div style="flex:1;min-width:0">
+              <div style="font-weight:600;font-size:12.5px">Source Illustration Active</div>
+              <div class="layer-stats">Adjust Layers, Tone Order, or Smoothness and click Re-trace anytime—free & instant.</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Mode: Procedural Vector AI -->
+        <div id="panelProcedural" hidden>
+          <div class="field">
+            <div class="field-label-row">
+              <label for="textModel">Reasoning Model</label>
+              <button type="button" class="help-btn" data-help="textModel" aria-label="Help for Reasoning Model">?</button>
+            </div>
+            <select id="textModel"></select>
+          </div>
+          <div class="field">
+            <div class="field-label-row">
+              <label for="procDesc">Vector Scene Description</label>
+              <button type="button" class="help-btn" data-help="procDesc" aria-label="Help for Vector Scene Description">?</button>
+            </div>
+            <textarea id="procDesc" rows="3" placeholder="Winter scene with pine trees, rolling hills, cabin, snowman, and falling snow"></textarea>
+          </div>
+          <div class="btn-row">
+            <button type="button" id="genProcBtn" class="btn btn-gemini">Generate Vector Shapes</button>
+          </div>
+        </div>
+
+        <!-- Mode: Sample Presets -->
+        <div id="panelPreset" hidden>
+          <div class="field">
+            <div class="field-label-row">
+              <label for="presetSelect">Starter Template</label>
+              <button type="button" class="help-btn" data-help="presetSelect" aria-label="Help for Starter Template">?</button>
+            </div>
+            <select id="presetSelect"></select>
+          </div>
+          <div class="btn-row">
+            <button type="button" id="loadPresetBtn" class="btn btn-primary">Load Template</button>
+            <button type="button" id="clearArtBtn" class="btn">Frame Only (Plain)</button>
+          </div>
+        </div>
+
+        <p id="aiStatus" class="status-msg" role="status"></p>
+      </section>
+
+      <!-- 2. Conversational Revision -->
+      <section class="card">
+        <div class="card-head">
+          <h2>Revise Artwork</h2>
+          <button type="button" id="undoBtn" class="btn btn-sm" disabled>Undo</button>
+        </div>
+        <div class="field">
+          <div class="field-label-row">
+            <label for="changeInput">What should change?</label>
+            <button type="button" class="help-btn" data-help="changeInput" aria-label="Help for Revision Request">?</button>
+          </div>
+          <textarea id="changeInput" rows="2" placeholder="Add a silhouette of two deer on the left hill and make the moon larger"></textarea>
+        </div>
+        <div class="btn-row">
+          <button type="button" id="reviseBtn" class="btn btn-primary" disabled>Apply Revision</button>
+          <button type="button" id="plainBtn" class="btn">Clear Art</button>
+        </div>
+      </section>
+
+      <!-- 3. Box & Layer Setup -->
+      <section class="card">
+        <div class="card-head">
+          <h2>Box &amp; Layers</h2>
+        </div>
+        <div class="grid-2">
+          <div class="field">
+            <div class="field-label-row">
+              <label for="size">Box Size</label>
+              <button type="button" class="help-btn" data-help="size" aria-label="Help for Box Size">?</button>
+            </div>
+            <select id="size"></select>
+          </div>
+          <div class="field">
+            <div class="field-label-row">
+              <label for="layers">Layers</label>
+              <button type="button" class="help-btn" data-help="layers" aria-label="Help for Layers">?</button>
+            </div>
+            <select id="layers"></select>
+          </div>
+        </div>
+      </section>
+
+      <!-- 4. Text Overlay -->
+      <section class="card">
+        <div class="card-head">
+          <h2>Vector Text Overlay</h2>
+          <span class="card-badge">TrueType Outlines</span>
+        </div>
+        <div class="field">
+          <div class="field-label-row">
+            <label for="text">Exact Text (one line per row)</label>
+            <button type="button" class="help-btn" data-help="text" aria-label="Help for Exact Text">?</button>
+          </div>
+          <textarea id="text" rows="2" placeholder="Happy Holidays!"></textarea>
+        </div>
+        <div class="grid-2">
+          <div class="field">
+            <div class="field-label-row">
+              <label for="font">Font</label>
+              <button type="button" class="help-btn" data-help="font" aria-label="Help for Font">?</button>
+            </div>
+            <select id="font">
+              <option value="script">Great Vibes (script)</option>
+              <option value="pacifico">Pacifico (script)</option>
+              <option value="serif">Playfair Display (serif)</option>
+              <option value="sans">Montserrat (sans)</option>
+              <option value="stencil">Allerta Stencil</option>
+            </select>
+          </div>
+          <div class="field">
+            <div class="field-label-row">
+              <label for="style">Text Style</label>
+              <button type="button" class="help-btn" data-help="style" aria-label="Help for Text Style">?</button>
+            </div>
+            <select id="style">
+              <option value="raised">Raised letters</option>
+              <option value="cut">Cut out of banner</option>
+            </select>
+          </div>
+        </div>
+        <div class="grid-3">
+          <div class="field">
+            <div class="field-label-row">
+              <label for="textPos">Position</label>
+              <button type="button" class="help-btn" data-help="textPos" aria-label="Help for Text Position">?</button>
+            </div>
+            <select id="textPos">
+              <option value="top">Top</option>
+              <option value="center">Center</option>
+              <option value="bottom">Bottom</option>
+            </select>
+          </div>
+          <div class="field">
+            <div class="field-label-row">
+              <label for="textLayer">Layer</label>
+              <button type="button" class="help-btn" data-help="textLayer" aria-label="Help for Text Layer">?</button>
+            </div>
+            <select id="textLayer"></select>
+          </div>
+          <div class="field">
+            <div class="field-label-row">
+              <label for="lineHeight">Max Height</label>
+              <button type="button" class="help-btn" data-help="lineHeight" aria-label="Help for Max Line Height">?</button>
+            </div>
+            <input id="lineHeight" type="number" step="0.1" min="0.4" max="3" value="1.1" />
+          </div>
+        </div>
+      </section>
+
+      <!-- 5. Photo Window -->
+      <section class="card">
+        <div class="card-head">
+          <h2>Photo Window</h2>
+          <span class="card-badge">Optional</span>
+        </div>
+        <div class="field">
+          <div class="field-label-row">
+            <label for="winShape">Window Shape</label>
+            <button type="button" class="help-btn" data-help="winShape" aria-label="Help for Window Shape">?</button>
+          </div>
+          <select id="winShape">
+            <option value="none">None (Artwork only)</option>
+            <option value="rectangle">Rectangle</option>
+            <option value="square">Square</option>
+            <option value="oval">Oval</option>
+            <option value="circle">Circle</option>
+          </select>
+        </div>
+        <div id="winOpts" hidden>
+          <div class="grid-2">
+            <div class="field">
+              <div class="field-label-row">
+                <label for="winW">Width (in)</label>
+                <button type="button" class="help-btn" data-help="winW" aria-label="Help for Window Width">?</button>
+              </div>
+              <input id="winW" type="number" step="0.25" min="1" value="3.5" />
+            </div>
+            <div class="field">
+              <div class="field-label-row">
+                <label for="winH">Height (in)</label>
+                <button type="button" class="help-btn" data-help="winH" aria-label="Help for Window Height">?</button>
+              </div>
+              <input id="winH" type="number" step="0.25" min="1" value="4.5" />
+            </div>
+          </div>
+          <div class="field">
+            <div class="field-label-row">
+              <label for="winY">Vertical Offset (in)</label>
+              <button type="button" class="help-btn" data-help="winY" aria-label="Help for Vertical Offset">?</button>
+            </div>
+            <input id="winY" type="number" step="0.25" value="0" />
+          </div>
+          <div class="check-row">
+            <div class="check-row-left">
+              <input type="checkbox" id="stepped" />
+              <label for="stepped">Stepped opening across layers</label>
+            </div>
+            <button type="button" class="help-btn" data-help="stepped" aria-label="Help for Stepped opening">?</button>
+          </div>
+          <div class="field">
+            <div class="field-label-row">
+              <label for="photo">Preview Photo (stays in browser)</label>
+              <button type="button" class="help-btn" data-help="photo" aria-label="Help for Preview Photo">?</button>
+            </div>
+            <input id="photo" type="file" accept="image/*" />
+          </div>
+        </div>
+      </section>
+
+      <!-- 6. Calibration & Custom Sizes -->
+      <details class="card">
+        <summary>Calibration &amp; Custom Box Sizes</summary>
+        <div id="settingsGrid" class="grid-2"></div>
+        <div class="field" style="margin-top:10px">
+          <div class="field-label-row">
+            <label for="corner">Layer Number Corner</label>
+            <button type="button" class="help-btn" data-help="corner" aria-label="Help for Layer Number Corner">?</button>
+          </div>
+          <select id="corner">
+            <option value="bottom-right">Bottom Right</option>
+            <option value="bottom-left">Bottom Left</option>
+            <option value="top-right">Top Right</option>
+            <option value="top-left">Top Left</option>
+          </select>
+        </div>
+
+        <hr style="border:none;border-top:1px solid var(--border);margin:14px 0" />
+        <div style="font-weight:700;font-size:13px;margin-bottom:8px">Add Custom Box Size</div>
+        <div class="grid-2">
+          <div class="field">
+            <div class="field-label-row">
+              <label for="nw">Width (in)</label>
+              <button type="button" class="help-btn" data-help="nw" aria-label="Help for Custom Width">?</button>
+            </div>
+            <input id="nw" type="number" step="0.05" placeholder="8.0" />
+          </div>
+          <div class="field">
+            <div class="field-label-row">
+              <label for="nh">Height (in)</label>
+              <button type="button" class="help-btn" data-help="nh" aria-label="Help for Custom Height">?</button>
+            </div>
+            <input id="nh" type="number" step="0.05" placeholder="8.0" />
+          </div>
+          <div class="field">
+            <div class="field-label-row">
+              <label for="nd">Usable Depth (in)</label>
+              <button type="button" class="help-btn" data-help="nd" aria-label="Help for Custom Usable Depth">?</button>
+            </div>
+            <input id="nd" type="number" step="0.05" placeholder="1.0" />
+          </div>
+          <div class="field">
+            <div class="field-label-row">
+              <label for="nlip">Frame Lip (in)</label>
+              <button type="button" class="help-btn" data-help="nlip" aria-label="Help for Frame Lip">?</button>
+            </div>
+            <input id="nlip" type="number" step="0.05" placeholder="0.25" value="0.25" />
+          </div>
+        </div>
+        <div class="btn-row">
+          <button type="button" id="addSizeBtn" class="btn btn-sm">Add Box Size</button>
+          <button type="button" id="calibBtn" class="btn btn-sm">Download Test Cut SVG</button>
+        </div>
+        <p id="savedStatus" class="status-msg"></p>
+      </details>
+    </div>
+
+    <!-- RIGHT STAGE: Live Preview, Checks, Layers, Export & Gallery -->
+    <div class="stage-col">
+
+      <!-- Stacked Preview -->
+      <section class="card">
+        <div class="card-head">
+          <h2>Stacked Shadowbox Preview</h2>
+          <div style="display:flex;align-items:center;gap:12px">
+            <div class="check-row" style="padding:0">
+              <div class="check-row-left">
+                <input type="checkbox" id="showZone" />
+                <label for="showZone">Show number zone</label>
+              </div>
+              <button type="button" class="help-btn" data-help="showZone" aria-label="Help for Show number zone">?</button>
+            </div>
+            <button type="button" id="qaBtn" class="btn btn-sm">AI Vision QA</button>
+          </div>
+        </div>
+        <div id="stackStage" class="preview-stage">
+          <div class="layer-stats">Building preview…</div>
+        </div>
+        <div id="qaBox" class="qa-box" hidden></div>
+      </section>
+
+      <!-- Cricut Validation Checks -->
+      <section class="card">
+        <div class="card-head">
+          <h2>Cricut Cut &amp; Assembly Checks</h2>
+          <span id="depthPill" class="card-badge">—</span>
+        </div>
+        <div id="checksBox"></div>
+      </section>
+
+      <!-- Individual Cuttable Layers -->
+      <section class="card">
+        <div class="card-head">
+          <h2>Cuttable Layers (1 = Back → Top)</h2>
+          <div style="display:flex;align-items:center;gap:6px">
+            <span class="layer-stats">Click swatch to recolor</span>
+            <button type="button" class="help-btn" data-help="layerColor" aria-label="Help for Layer Cardstock Colors">?</button>
+          </div>
+        </div>
+        <div id="thumbsGrid" class="layers-grid"></div>
+      </section>
+
+      <!-- Export & Save -->
+      <section class="card">
+        <div class="card-head">
+          <h2>Export for Cricut Design Space</h2>
+        </div>
+
+        <div id="spellRow" class="check-row" hidden>
+          <div class="check-row-left">
+            <input type="checkbox" id="spellCheck" />
+            <label for="spellCheck" id="spellText"></label>
+          </div>
+          <button type="button" class="help-btn" data-help="spellCheck" aria-label="Help for Spelling approval">?</button>
+        </div>
+
+        <div class="btn-row">
+          <button type="button" id="zipBtn" class="btn btn-primary" disabled>Download Full Bundle (.zip)</button>
+          <button type="button" id="combBtn" class="btn" disabled>Combined SVG</button>
+          <button type="button" id="jsonBtn" class="btn">Download design.json</button>
+        </div>
+
+        <hr style="border:none;border-top:1px solid var(--border);margin:14px 0" />
+
+        <div class="grid-2">
+          <div class="field">
+            <div class="field-label-row">
+              <label for="saveName">Save to Server Library</label>
+              <button type="button" class="help-btn" data-help="saveName" aria-label="Help for Save to Server Library">?</button>
+            </div>
+            <div style="display:flex;gap:8px">
+              <input id="saveName" type="text" placeholder="e.g. Mom's Winter Cabin" />
+              <button type="button" id="saveServerBtn" class="btn btn-sm">Save</button>
+            </div>
+          </div>
+          <div class="field">
+            <div class="field-label-row">
+              <label for="loadFile">Import design.json</label>
+              <button type="button" class="help-btn" data-help="loadFile" aria-label="Help for Import design.json">?</button>
+            </div>
+            <input id="loadFile" type="file" accept=".json,application/json" />
+          </div>
+        </div>
+        <p id="exportStatus" class="status-msg" role="status"></p>
+      </section>
+
+      <!-- Saved Library -->
+      <section class="card">
+        <div class="card-head">
+          <h2>Saved Designs Library</h2>
+          <button type="button" id="refreshGalleryBtn" class="btn btn-sm">Refresh</button>
+        </div>
+        <div id="galleryList" class="gallery-list">
+          <div class="layer-stats">No saved designs yet.</div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <!-- Floating Help Popover -->
+  <div id="helpPopover" class="help-popover" role="dialog" aria-modal="false" hidden>
+    <div class="help-popover-head">
+      <span id="helpPopTitle" class="help-popover-title"></span>
+      <button type="button" id="helpPopClose" class="help-popover-close" aria-label="Close help">×</button>
+    </div>
+    <p id="helpPopBody" class="help-popover-body"></p>
+    <div id="helpPopTip" class="help-popover-tip" hidden></div>
+  </div>
+
+  <!-- Password Auth Overlay (only shown if APP_PASSWORD is set in .env) -->
+  <div id="loginModal" class="modal-backdrop" hidden>
+    <form id="loginForm" class="modal-card">
+      <h2>Sign in to Shadowbox Studio</h2>
+      <p>This studio is protected by an access password configured on the server.</p>
+      <div class="field">
+        <div class="field-label-row">
+          <label for="loginPassword">Access Password</label>
+          <button type="button" class="help-btn" data-help="loginPassword" aria-label="Help for Access Password">?</button>
+        </div>
+        <input id="loginPassword" type="password" autocomplete="current-password" required />
+      </div>
+      <div class="btn-row">
+        <button type="submit" class="btn btn-primary" style="width:100%">Unlock Studio</button>
+      </div>
+      <p id="loginError" class="status-msg error"></p>
+    </form>
+  </div>
+
+  <div id="toast" class="toast" hidden></div>
+  <script src="/assets/app.js"></script>
+</body>
+</html>
